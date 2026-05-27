@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Аренда">
+  <title>Аренда</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #34c759;
+      --green-bg: #d1fae5;
+      --green-text: #065f46;
+      --yellow: #ff9500;
+      --yellow-bg: #fff3cd;
+      --yellow-text: #856404;
+      --red: #ff3b30;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --blue: #007aff;
+      --blue-bg: #dbeafe;
+      --blue-text: #1e40af;
+      --purple: #af52de;
+      --purple-bg: #f3e8ff;
+      --purple-text: #6b21a8;
+      --gray: #8e8e93;
+      --border: #e5e5ea;
+      --bg: #f2f2f7;
+      --card: #ffffff;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      background: var(--bg);
+      color: #1c1c1e;
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== SCREENS ===== */
+    .screen { display: none; padding-bottom: 88px; min-height: 100dvh; }
+    .screen.active { display: block; }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: env(safe-area-inset-top, 16px) 16px 14px;
+      padding-top: max(env(safe-area-inset-top), 16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-row { display: flex; align-items: center; justify-content: space-between; }
+    .header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+    .header-subtitle { font-size: 13px; color: var(--gray); margin-top: 2px; }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      z-index: 200;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 10px 0 8px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-icon { font-size: 22px; line-height: 1; }
+    .nav-badge {
+      position: relative;
+      display: inline-block;
+    }
+    .nav-badge-dot {
+      position: absolute;
+      top: -2px; right: -6px;
+      width: 8px; height: 8px;
+      background: var(--red);
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      display: none;
+    }
+    .nav-badge-dot.visible { display: block; }
+    .nav-label { font-size: 10px; color: var(--gray); }
+    .nav-item.active .nav-label { color: var(--blue); font-weight: 600; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.1s;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+    .btn:active { opacity: 0.7; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-gray { background: #e5e5ea; color: #1c1c1e; }
+    .btn-wa { background: #25d366; color: #fff; }
+    .btn-idx { background: var(--blue); color: #fff; }
+    .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+    .btn-circle {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 300;
+      line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: none; cursor: pointer;
+    }
+    .btn-back {
+      background: none; border: none;
+      color: var(--blue); font-size: 17px;
+      cursor: pointer; display: flex; align-items: center; gap: 2px;
+      padding: 4px 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 12px; font-weight: 600;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-text); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow-text); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+    .badge-gray { background: #f2f2f7; color: #636366; }
+
+    /* ===== BANNERS ===== */
+    .banner {
+      margin: 12px 16px 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: flex; align-items: flex-start; gap: 10px;
+      animation: fadeIn 0.3s ease;
+    }
+    .banner-yellow { background: var(--yellow-bg); border: 1px solid #f59e0b; }
+    .banner-blue { background: var(--blue-bg); border: 1px solid #60a5fa; }
+    .banner-icon { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+    .banner-text { font-size: 13px; font-weight: 500; line-height: 1.4; }
+    .banner-text-yellow { color: var(--yellow-text); }
+    .banner-text-blue { color: var(--blue-text); }
+
+    /* ===== PROPERTY CARD ===== */
+    .property-card {
+      background: var(--card);
+      border-radius: 18px;
+      margin: 10px 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      overflow: hidden;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      animation: fadeIn 0.25s ease;
+    }
+    .property-card-body { padding: 14px 16px 10px; }
+    .property-name { font-size: 17px; font-weight: 700; }
+    .property-address { font-size: 13px; color: var(--gray); margin-top: 1px; }
+    .property-tenant { font-size: 13px; color: #3a3a3c; margin-top: 5px; }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 4px; }
+    .card-actions {
+      padding: 0 12px 12px;
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; justify-content: space-around;
+      background: #fafafa;
+    }
+    .metric-cell { text-align: center; }
+    .metric-cell-value { font-size: 14px; font-weight: 700; color: #1c1c1e; }
+    .metric-cell-label { font-size: 11px; color: var(--gray); margin-top: 1px; }
+
+    /* ===== SECTIONS (detail) ===== */
+    .section { margin: 10px 16px; }
+    .section-card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .section-head {
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .section-body { padding: 0 16px; }
+
+    /* colored section headers */
+    .sh-purple .section-head { background: var(--purple-bg); }
+    .sh-purple .section-title { color: var(--purple-text); }
+    .sh-blue .section-head { background: var(--blue-bg); }
+    .sh-blue .section-title { color: var(--blue-text); }
+    .sh-green .section-head { background: var(--green-bg); }
+    .sh-green .section-title { color: var(--green-text); }
+    .sh-red .section-head { background: var(--red-bg); }
+    .sh-red .section-title { color: var(--red-text); }
+    .sh-yellow .section-head { background: var(--yellow-bg); }
+    .sh-yellow .section-title { color: var(--yellow-text); }
+
+    /* ===== ROW ITEMS ===== */
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .row-item:last-child { border-bottom: none; }
+    .row-label { font-size: 14px; color: var(--gray); }
+    .row-value { font-size: 14px; font-weight: 600; text-align: right; max-width: 55%; }
+
+    /* ===== INVESTMENT GRID ===== */
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 14px 16px;
+    }
+    .inv-box {
+      background: var(--purple-bg);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .inv-box-value { font-size: 20px; font-weight: 800; color: var(--purple-text); }
+    .inv-box-label { font-size: 10px; color: #7c3aed; margin-top: 2px; }
+
+    /* ===== RENT CHANGE ===== */
+    .rent-arrow-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 15px; font-weight: 700;
+    }
+    .rent-old { color: var(--gray); text-decoration: line-through; }
+    .rent-new { color: var(--blue-text); }
+
+    /* ===== ISSUES ===== */
+    .issue-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+    }
+    .issue-item:last-child { border-bottom: none; }
+    .issue-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      margin-top: 4px; flex-shrink: 0;
+    }
+    .dot-urgent { background: var(--red); }
+    .dot-normal { background: var(--gray); }
+    .issue-text { flex: 1; font-size: 14px; line-height: 1.4; }
+    .issue-badge {
+      font-size: 11px; font-weight: 600; padding: 2px 7px;
+      border-radius: 8px; flex-shrink: 0;
+    }
+    .ib-urgent { background: var(--red-bg); color: var(--red-text); }
+    .ib-normal { background: #f2f2f7; color: #636366; }
+    .issue-del {
+      background: none; border: none; color: var(--red);
+      font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px;
+    }
+
+    /* ===== ADD ISSUE FORM ===== */
+    .add-issue-form { padding: 12px 0 4px; display: flex; flex-direction: column; gap: 10px; }
+    .input-field {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 15px;
+      background: #fafafa; outline: none;
+      -webkit-appearance: none; appearance: none;
+      font-family: inherit; color: #1c1c1e;
+    }
+    .input-field:focus { border-color: var(--blue); background: #fff; }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; }
+    .toggle-label { font-size: 14px; color: #3a3a3c; }
+    .toggle {
+      width: 51px; height: 31px;
+      background: var(--border); border-radius: 16px;
+      position: relative; cursor: pointer;
+      transition: background 0.2s; flex-shrink: 0;
+    }
+    .toggle.on { background: var(--green); }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 27px; height: 27px;
+      background: #fff; border-radius: 50%;
+      top: 2px; left: 2px;
+      transition: left 0.2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    .toggle.on::after { left: 22px; }
+
+    /* ===== PHOTO GRID ===== */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 14px 0;
+    }
+    .photo-thumb {
+      aspect-ratio: 1; border-radius: 10px;
+      overflow: hidden; position: relative;
+      background: var(--bg);
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-del {
+      position: absolute; top: 4px; right: 4px;
+      width: 22px; height: 22px;
+      background: rgba(0,0,0,0.55); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 12px; border: none; cursor: pointer;
+    }
+    .photo-add {
+      aspect-ratio: 1; border-radius: 10px;
+      border: 2px dashed var(--border);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 4px; cursor: pointer; background: none;
+      font-size: 11px; color: var(--gray);
+    }
+    .photo-add span { font-size: 26px; }
+
+    /* ===== NOTIFICATIONS ===== */
+    .notif-group-title {
+      font-size: 12px; font-weight: 600;
+      color: var(--gray); text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 16px 16px 6px;
+    }
+    .notif-item {
+      background: var(--card);
+      border-radius: 14px;
+      margin: 6px 16px;
+      padding: 13px;
+      display: flex; align-items: flex-start; gap: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      animation: fadeIn 0.25s ease;
+    }
+    .notif-ico {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .ico-red { background: var(--red-bg); }
+    .ico-yellow { background: var(--yellow-bg); }
+    .ico-blue { background: var(--blue-bg); }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-title { font-size: 14px; font-weight: 700; }
+    .notif-sub { font-size: 13px; color: var(--gray); margin-top: 2px; }
+    .notif-btns { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
+
+    /* ===== PORTFOLIO ===== */
+    .portfolio-hero {
+      margin: 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #5b21b6, #7c3aed, #2563eb);
+      padding: 22px 20px;
+      color: #fff;
+    }
+    .ph-label { font-size: 13px; opacity: 0.75; }
+    .ph-total { font-size: 34px; font-weight: 800; margin: 4px 0; letter-spacing: -0.5px; }
+    .ph-sub { font-size: 13px; opacity: 0.7; }
+    .ph-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin-top: 16px;
+    }
+    .ph-metric {
+      background: rgba(255,255,255,0.15);
+      border-radius: 14px; padding: 12px;
+    }
+    .ph-metric-value { font-size: 19px; font-weight: 700; }
+    .ph-metric-label { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+
+    .port-item {
+      background: var(--card);
+      border-radius: 14px; margin: 8px 16px;
+      padding: 13px 15px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      cursor: pointer;
+    }
+    .port-item-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .port-item-name { font-size: 15px; font-weight: 700; }
+    .port-metrics {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .pm { text-align: center; }
+    .pm-value { font-size: 13px; font-weight: 700; }
+    .pm-label { font-size: 10px; color: var(--gray); }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 500;
+      align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+    .modal {
+      background: #fff; width: 100%; max-width: 430px;
+      border-radius: 24px 24px 0 0;
+      max-height: 92dvh; overflow-y: auto;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+      animation: slideUp 0.3s ease;
+    }
+    .modal-handle {
+      width: 36px; height: 4px;
+      background: var(--border); border-radius: 2px;
+      margin: 12px auto 0;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .modal-body { padding: 18px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 13px; font-weight: 600; color: #636366; margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.3px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* ===== DETAIL HEADER ===== */
+    .detail-header {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: max(env(safe-area-inset-top), 12px) 16px 14px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .detail-name { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .detail-addr { font-size: 13px; color: var(--gray); }
+
+    /* ===== MISC ===== */
+    .empty-state {
+      text-align: center; padding: 70px 24px;
+      color: var(--gray);
+    }
+    .empty-icon { font-size: 64px; margin-bottom: 16px; }
+    .empty-title { font-size: 18px; font-weight: 600; color: #3a3a3c; margin-bottom: 8px; }
+    .empty-text { font-size: 14px; line-height: 1.5; }
+
+    .pt16 { padding-top: 16px; }
+    .mt16 { margin-top: 16px; }
+    .pb8 { padding-bottom: 8px; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* ===== SELECT ===== */
+    select.input-field { background-image: none; }
+  </style>
+</head>
+<body>
+
+<!-- ===== BOTTOM NAV ===== -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="showScreen('list')" id="nav-list">
+    <div class="nav-badge">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-badge-dot" id="dot-list"></span>
+    </div>
+    <span class="nav-label">Объекты</span>
+  </div>
+  <div class="nav-item" onclick="showScreen('notifs')" id="nav-notifs">
+    <div class="nav-badge">
+      <span class="nav-icon">🔔</span>
+      <span class="nav-badge-dot" id="dot-notifs"></span>
+    </div>
+    <span class="nav-label">Уведомления</span>
+  </div>
+  <div class="nav-item" onclick="showScreen('portfolio')" id="nav-portfolio">
+    <div class="nav-badge">
+      <span class="nav-icon">📊</span>
+    </div>
+    <span class="nav-label">Портфель</span>
+  </div>
+</nav>
+
+<!-- ===== SCREEN: LIST ===== -->
+<div id="screen-list" class="screen active">
+  <div class="header">
+    <div class="header-row">
+      <div>
+        <h1>Мои объекты</h1>
+        <div class="header-subtitle" id="list-subtitle"></div>
+      </div>
+      <button class="btn-circle" onclick="openAddModal()" title="Добавить объект">+</button>
+    </div>
+  </div>
+  <div id="list-banners"></div>
+  <div id="list-content" class="pt16"></div>
+</div>
+
+<!-- ===== SCREEN: DETAIL ===== -->
+<div id="screen-detail" class="screen">
+  <div class="detail-header">
+    <button class="btn-back" onclick="goBack()">‹ Назад</button>
+    <div class="detail-name" id="det-name"></div>
+    <div class="detail-addr" id="det-addr"></div>
+  </div>
+  <div id="detail-content"></div>
+</div>
+
+<!-- ===== SCREEN: NOTIFICATIONS ===== -->
+<div id="screen-notifs" class="screen">
+  <div class="header">
+    <h1>Уведомления</h1>
+  </div>
+  <div id="notif-content" class="pt16"></div>
+</div>
+
+<!-- ===== SCREEN: PORTFOLIO ===== -->
+<div id="screen-portfolio" class="screen">
+  <div class="header">
+    <h1>Портфель</h1>
+  </div>
+  <div id="portfolio-content"></div>
+</div>
+
+<!-- ===== MODAL: ADD / EDIT ===== -->
+<div id="modal-overlay" class="modal-overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Новый объект</span>
+      <button class="btn btn-gray btn-sm" onclick="closeModal()">Закрыть</button>
+    </div>
+    <div class="modal-body">
+      <form id="prop-form" onsubmit="saveProperty(event)">
+        <input type="hidden" id="f-id">
+
+        <div class="form-group">
+          <label class="form-label">Название объекта</label>
+          <input class="input-field" type="text" id="f-name" placeholder="Квартира Абая" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Адрес</label>
+          <input class="input-field" type="text" id="f-addr" placeholder="ул. Абая, 12, кв. 34">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Арендатор</label>
+          <input class="input-field" type="text" id="f-tenant" placeholder="Имя арендатора">
+        </div>
+        <div class="form-group">
+          <label class="form-label">WhatsApp номер</label>
+          <input class="input-field" type="tel" id="f-wa" placeholder="+7 777 123 4567">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Аренда (₸/мес)</label>
+            <input class="input-field" type="number" id="f-rent" placeholder="200000" required min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">День оплаты</label>
+            <input class="input-field" type="number" id="f-pday" placeholder="5" min="1" max="31">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Аренда оплачена до</label>
+            <input class="input-field" type="date" id="f-rpaid">
+          </div>
+          <div class="form-group">
+            <label class="form-label">ЖКХ оплачено до</label>
+            <input class="input-field" type="date" id="f-upaid">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Договор с</label>
+            <input class="input-field" type="date" id="f-cs">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Договор до</label>
+            <input class="input-field" type="date" id="f-ce">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Дата индексации</label>
+            <input class="input-field" type="date" id="f-idate">
+          </div>
+          <div class="form-group">
+            <label class="form-label">% индексации</label>
+            <input class="input-field" type="number" id="f-ipct" placeholder="10" min="0" max="100">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-blue btn-full" style="margin-top:4px;">Сохранить</button>
+        <button type="button" id="del-btn" class="btn btn-red btn-full" style="margin-top:10px;display:none" onclick="deleteProperty()">Удалить объект</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// DATA
+// ================================================================
+let DB = [];
+let currentPropId = null;
+let prevScreen = 'list';
+let activeScreen = 'list';
+let issueUrgentState = {};
+
+function load() {
+  try { DB = JSON.parse(localStorage.getItem('rp_v2') || '[]'); } catch(e) { DB = []; }
+  if (!DB.length) seedData();
+}
+
+function save() {
+  localStorage.setItem('rp_v2', JSON.stringify(DB));
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function seedData() {
+  const T = new Date('2026-05-27');
+  const d = (n) => {
+    const x = new Date(T);
+    x.setDate(x.getDate() + n);
+    return x.toISOString().split('T')[0];
+  };
+
+  DB = [
+    {
+      id: uid(), name: 'Квартира Абая', address: 'ул. Абая, 12, кв. 34, Алматы',
+      tenant: 'Асель Нурланова', wa: '77771234567',
+      rent: 200000, pday: 5,
+      rpaid: d(-1), upaid: d(12),
+      cs: '2024-01-01', ce: d(22),
+      idate: d(45), ipct: 10,
+      issues: [
+        { id: uid(), text: 'Течёт кран в ванной', urgent: true },
+        { id: uid(), text: 'Нужен новый замок на входе', urgent: false }
+      ],
+      photos: []
+    },
+    {
+      id: uid(), name: 'Офис Достык', address: 'пр. Достык, 5, офис 201, Алматы',
+      tenant: 'ТОО «Альфа Трейд»', wa: '77779876543',
+      rent: 450000, pday: 1,
+      rpaid: d(30), upaid: d(28),
+      cs: '2023-06-01', ce: d(180),
+      idate: d(90), ipct: 8,
+      issues: [], photos: []
+    },
+    {
+      id: uid(), name: 'Склад Алатау', address: 'мкр. Алатау, ул. Рыскулова, 15',
+      tenant: 'ИП Сейтжан Б.', wa: '77013334455',
+      rent: 120000, pday: 10,
+      rpaid: d(-20), upaid: d(-8),
+      cs: '2022-03-01', ce: d(310),
+      idate: d(200), ipct: 15,
+      issues: [{ id: uid(), text: 'Ворота требуют ремонта', urgent: false }],
+      photos: []
+    }
+  ];
+  save();
+}
+
+// ================================================================
+// DATE UTILS
+// ================================================================
+function today() {
+  const d = new Date(); d.setHours(0,0,0,0); return d;
+}
+
+function parseDate(str) {
+  if (!str) return null;
+  const [y,m,d] = str.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+
+function daysFrom(str) {
+  if (!str) return null;
+  return Math.round((parseDate(str) - today()) / 86400000);
+}
+
+function fmtDate(str) {
+  if (!str) return '—';
+  return parseDate(str).toLocaleDateString('ru-RU', {day:'numeric', month:'short', year:'numeric'});
+}
+
+function nextIndexDate(p) {
+  if (!p.idate) return null;
+  const [, m, d] = p.idate.split('-').map(Number);
+  const t = today();
+  let date = new Date(t.getFullYear(), m-1, d);
+  if (date <= t) date = new Date(t.getFullYear()+1, m-1, d);
+  return date.toISOString().split('T')[0];
+}
+
+// ================================================================
+// BUSINESS LOGIC
+// ================================================================
+function rentStatus(p) {
+  const days = daysFrom(p.rpaid); // days until "paid through" date
+  if (days === null) return 'gray';
+  // next payment = rpaid + 1 day → days+1 from today
+  const dtp = days + 1;
+  if (dtp <= 0) return 'red';
+  if (dtp <= 7) return 'yellow';
+  return 'green';
+}
+
+function utilStatus(p) {
+  const days = daysFrom(p.upaid);
+  if (days === null) return 'gray';
+  const dtp = days + 1;
+  if (dtp <= 0) return 'red';
+  if (dtp <= 7) return 'yellow';
+  return 'green';
+}
+
+function contractStatus(p) {
+  const days = daysFrom(p.ce);
+  if (days === null) return 'gray';
+  if (days < 0) return 'red';
+  if (days <= 30) return 'yellow';
+  return 'green';
+}
+
+function idxStatus(p) {
+  const nd = nextIndexDate(p);
+  if (!nd) return null;
+  const days = daysFrom(nd);
+  if (days !== null && days <= 60) return 'blue';
+  return null;
+}
+
+function showWABtn(p) {
+  const days = daysFrom(p.rpaid);
+  if (days === null) return false;
+  return (days + 1) <= 2;
+}
+
+function showIdxBtn(p) {
+  return idxStatus(p) === 'blue';
+}
+
+function hasUrgent(p) {
+  return (p.issues || []).some(i => i.urgent);
+}
+
+function marketVal(p) { return (p.rent || 0) * 100; }
+function paybackYrs(p) {
+  const mv = marketVal(p);
+  if (!p.rent || !mv) return null;
+  return mv / (p.rent * 12);
+}
+function yieldPct(p) {
+  const mv = marketVal(p);
+  if (!p.rent || !mv) return null;
+  return (p.rent * 12) / mv * 100;
+}
+function newRent(p) {
+  if (!p.rent || !p.ipct) return p.rent || 0;
+  return Math.round(p.rent * (1 + p.ipct / 100));
+}
+
+// ================================================================
+// FORMATTING
+// ================================================================
+function fmtMoney(n) {
+  if (!n && n !== 0) return '—';
+  return n.toLocaleString('ru-RU') + ' ₸';
+}
+function fmtM(n) {
+  if (!n) return '0';
+  return (n / 1_000_000).toFixed(1) + ' млн ₸';
+}
+function daysLabel(n) {
+  if (n === null) return '';
+  if (n < 0) return `${Math.abs(n)} дн. назад`;
+  if (n === 0) return 'сегодня';
+  if (n === 1) return 'завтра';
+  return `${n} дн.`;
+}
+function paymentDaysLabel(p, paid) {
+  const days = daysFrom(paid);
+  if (days === null) return '';
+  const dtp = days + 1;
+  if (dtp <= 0) return `просрочено ${Math.abs(dtp)} дн.`;
+  if (dtp === 0) return 'сегодня';
+  if (dtp === 1) return 'завтра';
+  return `через ${dtp} дн.`;
+}
+
+function badgeCls(status) {
+  return { green:'badge-green', yellow:'badge-yellow', red:'badge-red', blue:'badge-blue', gray:'badge-gray' }[status] || 'badge-gray';
+}
+
+// ================================================================
+// WHATSAPP
+// ================================================================
+function waRentMsg(p) {
+  const nd = parseDate(p.rpaid);
+  if (nd) nd.setDate(nd.getDate()+1);
+  const ds = nd ? nd.toLocaleDateString('ru-RU', {day:'numeric', month:'long'}) : '—';
+  return `Здравствуйте, ${p.tenant || 'арендатор'}! Напоминаю об оплате аренды.\n\n🏠 Объект: ${p.name}\n📅 Дата: ${ds}\n💰 Сумма: ${fmtMoney(p.rent)}\n\nСпасибо!`;
+}
+
+function waIdxMsg(p) {
+  const nd = nextIndexDate(p);
+  const ds = nd ? parseDate(nd).toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'}) : '—';
+  const nr = newRent(p);
+  return `Здравствуйте, ${p.tenant || 'арендатор'}! Уведомляю об индексации аренды.\n\n🏠 Объект: ${p.name}\n📅 Дата: ${ds}\n📊 Текущая: ${fmtMoney(p.rent)}\n📈 Новая: ${fmtMoney(nr)} (+${p.ipct}%)\n\nСпасибо за понимание!`;
+}
+
+function openWA(phone, text) {
+  const clean = (phone || '').replace(/\D/g,'');
+  window.open(`https://wa.me/${clean}?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+function openWARent(id) {
+  const p = DB.find(x => x.id === id);
+  if (p) openWA(p.wa, waRentMsg(p));
+}
+function openWAIdx(id) {
+  const p = DB.find(x => x.id === id);
+  if (p) openWA(p.wa, waIdxMsg(p));
+}
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+function showScreen(name) {
+  if (name !== 'detail') prevScreen = name;
+  activeScreen = name;
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  document.getElementById('screen-' + name).classList.add('active');
+  const navId = { list:'nav-list', notifs:'nav-notifs', portfolio:'nav-portfolio' }[name];
+  if (navId) document.getElementById(navId).classList.add('active');
+
+  if (name === 'list') renderList();
+  if (name === 'notifs') renderNotifs();
+  if (name === 'portfolio') renderPortfolio();
+
+  updateNavBadges();
+}
+
+function showDetail(id) {
+  currentPropId = id;
+  activeScreen = 'detail';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-detail').classList.add('active');
+  renderDetail(id);
+}
+
+function goBack() {
+  showScreen(prevScreen);
+}
+
+function updateNavBadges() {
+  const hasAlerts = DB.some(p => {
+    const rs = rentStatus(p), us = utilStatus(p), cs = contractStatus(p);
+    return rs === 'red' || rs === 'yellow' || us === 'red' || us === 'yellow' || cs === 'red' || cs === 'yellow' || hasUrgent(p);
+  });
+  const hasIdx = DB.some(p => showIdxBtn(p));
+  const anyNotif = hasAlerts || hasIdx;
+
+  document.getElementById('dot-list').classList.toggle('visible', anyNotif);
+  document.getElementById('dot-notifs').classList.toggle('visible', anyNotif);
+}
+
+// ================================================================
+// RENDER LIST
+// ================================================================
+function renderList() {
+  // subtitle
+  const n = DB.length;
+  document.getElementById('list-subtitle').textContent = n + ' объект' + (n===1?'':n>1&&n<5?'а':'ов');
+
+  // banners
+  const payW = DB.filter(p => { const s=rentStatus(p); return s==='yellow'||s==='red'; });
+  const idxW = DB.filter(p => showIdxBtn(p));
+  let banHtml = '';
+  if (payW.length) banHtml += `<div class="banner banner-yellow"><span class="banner-icon">⚠️</span><span class="banner-text banner-text-yellow">Требует внимания: ${payW.map(p=>p.name).join(', ')}</span></div>`;
+  if (idxW.length) banHtml += `<div class="banner banner-blue"><span class="banner-icon">📈</span><span class="banner-text banner-text-blue">Индексация: ${idxW.map(p=>p.name).join(', ')}</span></div>`;
+  document.getElementById('list-banners').innerHTML = banHtml;
+
+  // cards
+  if (!DB.length) {
+    document.getElementById('list-content').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🏘️</div>
+        <div class="empty-title">Нет объектов</div>
+        <div class="empty-text">Нажмите «+» чтобы добавить первый объект недвижимости</div>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('list-content').innerHTML = DB.map(p => {
+    const rs = rentStatus(p), us = utilStatus(p), cs = contractStatus(p), is = idxStatus(p);
+    const urg = hasUrgent(p);
+    const wa = showWABtn(p), idx = showIdxBtn(p);
+    const mv = marketVal(p), pb = paybackYrs(p);
+    const nd = nextIndexDate(p);
+
+    const rentDtp = p.rpaid ? daysFrom(p.rpaid)+1 : null;
+    const utilDtp = p.upaid ? daysFrom(p.upaid)+1 : null;
+    const contDays = daysFrom(p.ce);
+    const idxDays = nd ? daysFrom(nd) : null;
+
+    return `
+<div class="property-card" onclick="showDetail('${p.id}')">
+  <div class="property-card-body">
+    <div class="property-name">${p.name}</div>
+    ${p.address ? `<div class="property-address">${p.address}</div>` : ''}
+    ${p.tenant ? `<div class="property-tenant">👤 ${p.tenant}</div>` : ''}
+    <div class="badges-row">
+      <span class="badge ${badgeCls(rs)}">Аренда${rentDtp!==null?' · '+paymentDaysLabel(p,p.rpaid):''}</span>
+      <span class="badge ${badgeCls(us)}">ЖКХ${utilDtp!==null?' · '+paymentDaysLabel(p,p.upaid):''}</span>
+      <span class="badge ${badgeCls(cs)}">Договор${contDays!==null?' · '+daysLabel(contDays):''}</span>
+      ${is ? `<span class="badge badge-blue">📈 Индексация · ${daysLabel(idxDays)}</span>` : ''}
+      ${urg ? '<span class="badge badge-red">⚡ Срочно</span>' : ''}
+    </div>
+  </div>
+  ${wa||idx ? `
+  <div class="card-actions" onclick="event.stopPropagation()">
+    ${wa ? `<button class="btn btn-wa btn-sm" onclick="openWARent('${p.id}')">💬 Напомнить об оплате</button>` : ''}
+    ${idx ? `<button class="btn btn-idx btn-sm" onclick="openWAIdx('${p.id}')">📈 Уведомить об индексации</button>` : ''}
+  </div>` : ''}
+  <div class="card-footer">
+    <div class="metric-cell">
+      <div class="metric-cell-value">${fmtMoney(p.rent)}</div>
+      <div class="metric-cell-label">аренда/мес</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-cell-value">${fmtM(mv)}</div>
+      <div class="metric-cell-label">рыночная ст-ть</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-cell-value">${pb ? pb.toFixed(1)+' л.' : '—'}</div>
+      <div class="metric-cell-label">окупаемость</div>
+    </div>
+  </div>
+</div>`;
+  }).join('');
+}
+
+// ================================================================
+// RENDER DETAIL
+// ================================================================
+function renderDetail(id) {
+  const p = DB.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById('det-name').textContent = p.name;
+  document.getElementById('det-addr').textContent = p.address || '';
+
+  const rs = rentStatus(p), us = utilStatus(p), cs = contractStatus(p);
+  const mv = marketVal(p), pb = paybackYrs(p), yp = yieldPct(p), nr = newRent(p);
+  const nd = nextIndexDate(p), idxDays = nd ? daysFrom(nd) : null;
+  const contDays = daysFrom(p.ce);
+  const wa = showWABtn(p), idx = showIdxBtn(p);
+
+  const rentDtp = p.rpaid ? daysFrom(p.rpaid)+1 : null;
+  const utilDtp = p.upaid ? daysFrom(p.upaid)+1 : null;
+
+  const nextPayDate = (() => {
+    if (!p.rpaid) return '—';
+    const d = parseDate(p.rpaid);
+    d.setDate(d.getDate()+1);
+    return d.toLocaleDateString('ru-RU', {day:'numeric', month:'long'});
+  })();
+
+  const issueHtml = (p.issues||[]).map(iss => `
+    <div class="issue-item">
+      <div class="issue-dot ${iss.urgent?'dot-urgent':'dot-normal'}"></div>
+      <div class="issue-text">${esc(iss.text)}</div>
+      <span class="issue-badge ${iss.urgent?'ib-urgent':'ib-normal'}">${iss.urgent?'Срочно':'Обычная'}</span>
+      <button class="issue-del" onclick="delIssue('${p.id}','${iss.id}')">×</button>
+    </div>`).join('');
+
+  const photoHtml = `
+    <div class="photo-grid">
+      ${(p.photos||[]).map((src,i) => `
+        <div class="photo-thumb">
+          <img src="${src}" alt="">
+          <button class="photo-del" onclick="delPhoto('${p.id}',${i})">×</button>
+        </div>`).join('')}
+      <label class="photo-add">
+        <span>📷</span>Добавить
+        <input type="file" accept="image/*" capture="environment" style="display:none" onchange="addPhoto('${p.id}',this)">
+      </label>
+    </div>`;
+
+  const contCls = cs === 'red' ? 'sh-red' : cs === 'yellow' ? 'sh-yellow' : '';
+
+  document.getElementById('detail-content').innerHTML = `
+
+  <!-- WhatsApp reminder always visible -->
+  <div class="section mt16">
+    <button class="btn btn-wa btn-full" onclick="openWARent('${p.id}')">💬 Напоминание об оплате</button>
+  </div>
+
+  <!-- Investment analysis -->
+  <div class="section">
+    <div class="section-card sh-purple">
+      <div class="section-head">
+        <span class="section-title">📊 Инвестиционный анализ</span>
+        <button class="btn btn-gray btn-sm" onclick="openEditModal('${p.id}')">✏️ Изменить</button>
+      </div>
+      <div class="inv-grid">
+        <div class="inv-box">
+          <div class="inv-box-value">${mv>=1e6?(mv/1e6).toFixed(0)+'M':(mv/1000).toFixed(0)+'K'}</div>
+          <div class="inv-box-label">₸ стоимость</div>
+        </div>
+        <div class="inv-box">
+          <div class="inv-box-value">${pb?pb.toFixed(1):'—'}</div>
+          <div class="inv-box-label">лет окупаем.</div>
+        </div>
+        <div class="inv-box">
+          <div class="inv-box-value">${yp?yp.toFixed(1)+'%':'—'}</div>
+          <div class="inv-box-label">доходность</div>
+        </div>
+      </div>
+      <div class="section-body pb8">
+        <div class="row-item">
+          <span class="row-label">Рыночная стоимость</span>
+          <span class="row-value">${fmtMoney(mv)}</span>
+        </div>
+        <div class="row-item">
+          <span class="row-label">Доход в год</span>
+          <span class="row-value">${fmtMoney((p.rent||0)*12)}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indexation -->
+  ${p.idate ? `
+  <div class="section">
+    <div class="section-card sh-blue">
+      <div class="section-head">
+        <span class="section-title">📈 Индексация аренды</span>
+        <span class="badge badge-blue">${idxDays!==null?idxDays+' дн.':'—'}</span>
+      </div>
+      <div class="section-body">
+        <div class="row-item">
+          <span class="row-label">Дата индексации</span>
+          <span class="row-value">${fmtDate(nd)}</span>
+        </div>
+        <div class="row-item">
+          <span class="row-label">Процент</span>
+          <span class="row-value">+${p.ipct}%</span>
+        </div>
+        <div class="row-item">
+          <span class="row-label">Новая аренда</span>
+          <span class="rent-arrow-row">
+            <span class="rent-old">${fmtMoney(p.rent)}</span>
+            <span>→</span>
+            <span class="rent-new">${fmtMoney(nr)}</span>
+          </span>
+        </div>
+        ${idx ? `<div style="padding:12px 0 4px"><button class="btn btn-idx btn-full" onclick="openWAIdx('${p.id}')">📈 Уведомить арендатора</button></div>` : ''}
+      </div>
+    </div>
+  </div>` : ''}
+
+  <!-- Tenant -->
+  <div class="section">
+    <div class="section-card">
+      <div class="section-head">
+        <span class="section-title">👤 Арендатор</span>
+      </div>
+      <div class="section-body">
+        <div class="row-item"><span class="row-label">Имя</span><span class="row-value">${p.tenant||'—'}</span></div>
+        <div class="row-item"><span class="row-label">WhatsApp</span><span class="row-value">${p.wa?'+'+p.wa:'—'}</span></div>
+        <div class="row-item"><span class="row-label">Аренда в месяц</span><span class="row-value">${fmtMoney(p.rent)}</span></div>
+        <div class="row-item"><span class="row-label">День оплаты</span><span class="row-value">${p.pday?p.pday+'-е число':'—'}</span></div>
+        <div class="row-item"><span class="row-label">Следующий платёж</span><span class="row-value">${nextPayDate}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contract -->
+  <div class="section">
+    <div class="section-card ${contCls}">
+      <div class="section-head">
+        <span class="section-title">📋 Договор</span>
+        <span class="badge ${badgeCls(cs)}">${contDays!==null?daysLabel(contDays):'—'}</span>
+      </div>
+      <div class="section-body">
+        <div class="row-item"><span class="row-label">Начало</span><span class="row-value">${fmtDate(p.cs)}</span></div>
+        <div class="row-item"><span class="row-label">Окончание</span><span class="row-value ${cs!=='green'?'badge '+badgeCls(cs):''}">${fmtDate(p.ce)}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payments -->
+  <div class="section">
+    <div class="section-card">
+      <div class="section-head">
+        <span class="section-title">💰 Платежи</span>
+      </div>
+      <div class="section-body">
+        <div class="row-item">
+          <span class="row-label">Аренда оплачена до</span>
+          <span class="badge ${badgeCls(rs)}">${fmtDate(p.rpaid)}${rentDtp!==null?' · '+paymentDaysLabel(p,p.rpaid):''}</span>
+        </div>
+        <div class="row-item">
+          <span class="row-label">ЖКХ оплачено до</span>
+          <span class="badge ${badgeCls(us)}">${fmtDate(p.upaid)}${utilDtp!==null?' · '+paymentDaysLabel(p,p.upaid):''}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Issues -->
+  <div class="section">
+    <div class="section-card">
+      <div class="section-head">
+        <span class="section-title">⚡ Проблемы</span>
+        <span class="badge ${(p.issues||[]).length?'badge-yellow':'badge-gray'}">${(p.issues||[]).length}</span>
+      </div>
+      <div class="section-body" id="issues-body-${p.id}">
+        ${issueHtml || '<div class="row-item"><span class="row-label" style="color:#1c1c1e">Нет проблем</span></div>'}
+        <div class="add-issue-form">
+          <input class="input-field" type="text" id="new-issue-${p.id}" placeholder="Описание проблемы...">
+          <div class="toggle-row">
+            <span class="toggle-label">Срочная проблема</span>
+            <div class="toggle" id="urg-toggle-${p.id}" onclick="toggleUrg('${p.id}')"></div>
+          </div>
+          <button type="button" class="btn btn-blue btn-sm" onclick="addIssue('${p.id}')">Добавить проблему</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photos -->
+  <div class="section">
+    <div class="section-card">
+      <div class="section-head">
+        <span class="section-title">📷 Фото</span>
+        <span class="badge badge-gray">${(p.photos||[]).length}</span>
+      </div>
+      <div class="section-body">${photoHtml}</div>
+    </div>
+  </div>
+  `;
+}
+
+// ================================================================
+// RENDER NOTIFICATIONS
+// ================================================================
+function renderNotifs() {
+  let items = [];
+
+  DB.forEach(p => {
+    const rs = rentStatus(p);
+    const us = utilStatus(p);
+    const cs = contractStatus(p);
+    const rentDtp = p.rpaid ? daysFrom(p.rpaid)+1 : null;
+    const utilDtp = p.upaid ? daysFrom(p.upaid)+1 : null;
+    const contDays = daysFrom(p.ce);
+
+    if (rs === 'red' || rs === 'yellow') {
+      items.push({
+        prio: rs==='red'?0:1, prop: p,
+        icon: rs==='red'?'💸':'⏰', icoClass: rs==='red'?'ico-red':'ico-yellow',
+        title: (rs==='red'?'Аренда просрочена':'Аренда скоро') + ' — ' + p.name,
+        sub: rentDtp!==null?(rentDtp<=0?`Просрочено на ${Math.abs(rentDtp)} дн.`:`Через ${rentDtp} дн.`):'',
+        wa: true, idx: false
+      });
+    }
+    if (us === 'red' || us === 'yellow') {
+      items.push({
+        prio: us==='red'?0:1, prop: p,
+        icon: us==='red'?'🔴':'⚡', icoClass: us==='red'?'ico-red':'ico-yellow',
+        title: (us==='red'?'ЖКХ просрочено':'ЖКХ скоро') + ' — ' + p.name,
+        sub: utilDtp!==null?(utilDtp<=0?`Просрочено на ${Math.abs(utilDtp)} дн.`:`Через ${utilDtp} дн.`):'',
+        wa: false, idx: false
+      });
+    }
+    if (cs === 'red' || cs === 'yellow') {
+      items.push({
+        prio: cs==='red'?0:1, prop: p,
+        icon: cs==='red'?'📋':'📅', icoClass: cs==='red'?'ico-red':'ico-yellow',
+        title: (cs==='red'?'Договор истёк':'Договор истекает') + ' — ' + p.name,
+        sub: contDays!==null?(contDays<0?`Истёк ${Math.abs(contDays)} дн. назад`:`Осталось ${contDays} дн.`):'',
+        wa: false, idx: false
+      });
+    }
+    if (showIdxBtn(p)) {
+      const nd = nextIndexDate(p);
+      const idxDays = nd ? daysFrom(nd) : null;
+      items.push({
+        prio: 2, prop: p,
+        icon: '📈', icoClass: 'ico-blue',
+        title: `Индексация — ${p.name}`,
+        sub: `Через ${idxDays} дн. · +${p.ipct}%`,
+        wa: false, idx: true
+      });
+    }
+    (p.issues||[]).filter(i=>i.urgent).forEach(iss => {
+      items.push({
+        prio: 0, prop: p,
+        icon: '🚨', icoClass: 'ico-red',
+        title: `Срочная проблема — ${p.name}`,
+        sub: iss.text,
+        wa: false, idx: false
+      });
+    });
+  });
+
+  if (!items.length) {
+    document.getElementById('notif-content').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">✅</div>
+        <div class="empty-title">Всё в порядке</div>
+        <div class="empty-text">Нет активных уведомлений</div>
+      </div>`;
+    return;
+  }
+
+  items.sort((a,b) => a.prio - b.prio);
+  document.getElementById('notif-content').innerHTML = `
+    <div class="notif-group-title">Активные · ${items.length}</div>
+    ${items.map(it => `
+    <div class="notif-item">
+      <div class="notif-ico ${it.icoClass}">${it.icon}</div>
+      <div class="notif-body">
+        <div class="notif-title">${it.title}</div>
+        <div class="notif-sub">${it.sub}</div>
+        <div class="notif-btns">
+          ${it.wa ? `<button class="btn btn-wa btn-sm" onclick="openWARent('${it.prop.id}')">💬 WhatsApp</button>` : ''}
+          ${it.idx ? `<button class="btn btn-idx btn-sm" onclick="openWAIdx('${it.prop.id}')">📈 Уведомить</button>` : ''}
+          <button class="btn btn-gray btn-sm" onclick="showDetail('${it.prop.id}')">Открыть</button>
+        </div>
+      </div>
+    </div>`).join('')}`;
+}
+
+// ================================================================
+// RENDER PORTFOLIO
+// ================================================================
+function renderPortfolio() {
+  if (!DB.length) {
+    document.getElementById('portfolio-content').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <div class="empty-title">Нет данных</div>
+        <div class="empty-text">Добавьте объекты для анализа портфеля</div>
+      </div>`;
+    return;
+  }
+
+  const totalMV = DB.reduce((s,p)=>s+marketVal(p),0);
+  const totalMon = DB.reduce((s,p)=>s+(p.rent||0),0);
+  const totalAnn = totalMon * 12;
+  const avgYield = totalMV > 0 ? totalAnn/totalMV*100 : 0;
+  const avgPB = totalMV > 0 ? totalMV/totalAnn : 0;
+
+  document.getElementById('portfolio-content').innerHTML = `
+    <div class="portfolio-hero">
+      <div class="ph-label">Общая стоимость портфеля</div>
+      <div class="ph-total">${fmtM(totalMV)}</div>
+      <div class="ph-sub">${DB.length} объект${DB.length===1?'':DB.length<5?'а':'ов'}</div>
+      <div class="ph-grid">
+        <div class="ph-metric">
+          <div class="ph-metric-value">${fmtMoney(totalMon)}</div>
+          <div class="ph-metric-label">Доход в месяц</div>
+        </div>
+        <div class="ph-metric">
+          <div class="ph-metric-value">${fmtM(totalAnn)}</div>
+          <div class="ph-metric-label">Доход в год</div>
+        </div>
+        <div class="ph-metric">
+          <div class="ph-metric-value">${avgYield.toFixed(1)}%</div>
+          <div class="ph-metric-label">Ср. доходность</div>
+        </div>
+        <div class="ph-metric">
+          <div class="ph-metric-value">${avgPB.toFixed(1)} лет</div>
+          <div class="ph-metric-label">Ср. окупаемость</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif-group-title">По объектам</div>
+    ${DB.map(p => {
+      const mv = marketVal(p), pb = paybackYrs(p), yp = yieldPct(p);
+      return `
+      <div class="port-item" onclick="showDetail('${p.id}')">
+        <div class="port-item-top">
+          <div class="port-item-name">${p.name}</div>
+          <span class="badge badge-gray">${p.tenant||'—'}</span>
+        </div>
+        <div class="port-metrics">
+          <div class="pm"><div class="pm-value">${fmtM(mv)}</div><div class="pm-label">Стоимость</div></div>
+          <div class="pm"><div class="pm-value">${fmtMoney(p.rent)}</div><div class="pm-label">Аренда/мес</div></div>
+          <div class="pm"><div class="pm-value">${yp?yp.toFixed(1)+'%':'—'}</div><div class="pm-label">Доходность</div></div>
+          <div class="pm"><div class="pm-value">${pb?pb.toFixed(1)+'л':'—'}</div><div class="pm-label">Окупаем.</div></div>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ================================================================
+// MODAL
+// ================================================================
+function openAddModal() {
+  document.getElementById('modal-title').textContent = 'Новый объект';
+  document.getElementById('prop-form').reset();
+  document.getElementById('f-id').value = '';
+  document.getElementById('del-btn').style.display = 'none';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openEditModal(id) {
+  const p = DB.find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById('modal-title').textContent = 'Редактировать';
+  document.getElementById('f-id').value = p.id;
+  document.getElementById('f-name').value = p.name||'';
+  document.getElementById('f-addr').value = p.address||'';
+  document.getElementById('f-tenant').value = p.tenant||'';
+  document.getElementById('f-wa').value = p.wa||'';
+  document.getElementById('f-rent').value = p.rent||'';
+  document.getElementById('f-pday').value = p.pday||'';
+  document.getElementById('f-rpaid').value = p.rpaid||'';
+  document.getElementById('f-upaid').value = p.upaid||'';
+  document.getElementById('f-cs').value = p.cs||'';
+  document.getElementById('f-ce').value = p.ce||'';
+  document.getElementById('f-idate').value = p.idate||'';
+  document.getElementById('f-ipct').value = p.ipct||'';
+  document.getElementById('del-btn').style.display = 'block';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function saveProperty(e) {
+  e.preventDefault();
+  const id = document.getElementById('f-id').value;
+  const data = {
+    id: id || uid(),
+    name: document.getElementById('f-name').value.trim(),
+    address: document.getElementById('f-addr').value.trim(),
+    tenant: document.getElementById('f-tenant').value.trim(),
+    wa: document.getElementById('f-wa').value.replace(/\D/g,''),
+    rent: parseInt(document.getElementById('f-rent').value)||0,
+    pday: parseInt(document.getElementById('f-pday').value)||null,
+    rpaid: document.getElementById('f-rpaid').value||null,
+    upaid: document.getElementById('f-upaid').value||null,
+    cs: document.getElementById('f-cs').value||null,
+    ce: document.getElementById('f-ce').value||null,
+    idate: document.getElementById('f-idate').value||null,
+    ipct: parseFloat(document.getElementById('f-ipct').value)||0,
+    issues: [],
+    photos: []
+  };
+  if (id) {
+    const ex = DB.find(p=>p.id===id);
+    if (ex) { data.issues = ex.issues; data.photos = ex.photos; }
+    const idx = DB.findIndex(p=>p.id===id);
+    DB[idx] = data;
+  } else {
+    DB.push(data);
+  }
+  save();
+  closeModal();
+  if (id && currentPropId === id) {
+    renderDetail(id);
+  } else {
+    showScreen('list');
+  }
+}
+
+function deleteProperty() {
+  const id = document.getElementById('f-id').value;
+  if (!id || !confirm('Удалить объект?')) return;
+  DB = DB.filter(p=>p.id!==id);
+  save();
+  closeModal();
+  showScreen('list');
+}
+
+// ================================================================
+// ISSUES
+// ================================================================
+function toggleUrg(propId) {
+  issueUrgentState[propId] = !issueUrgentState[propId];
+  document.getElementById(`urg-toggle-${propId}`)?.classList.toggle('on', !!issueUrgentState[propId]);
+}
+
+function addIssue(propId) {
+  const inp = document.getElementById(`new-issue-${propId}`);
+  const text = inp?.value?.trim();
+  if (!text) return;
+  const p = DB.find(x=>x.id===propId);
+  if (!p) return;
+  if (!p.issues) p.issues = [];
+  p.issues.push({ id: uid(), text, urgent: !!issueUrgentState[propId] });
+  issueUrgentState[propId] = false;
+  save();
+  renderDetail(propId);
+}
+
+function delIssue(propId, issueId) {
+  const p = DB.find(x=>x.id===propId);
+  if (!p) return;
+  p.issues = (p.issues||[]).filter(i=>i.id!==issueId);
+  save();
+  renderDetail(propId);
+}
+
+// ================================================================
+// PHOTOS
+// ================================================================
+function addPhoto(propId, input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const p = DB.find(x=>x.id===propId);
+    if (!p) return;
+    if (!p.photos) p.photos = [];
+    p.photos.push(e.target.result);
+    save();
+    renderDetail(propId);
+  };
+  reader.readAsDataURL(file);
+}
+
+function delPhoto(propId, idx) {
+  const p = DB.find(x=>x.id===propId);
+  if (!p) return;
+  p.photos.splice(idx,1);
+  save();
+  renderDetail(propId);
+}
+
+// ================================================================
+// SAFETY
+// ================================================================
+function esc(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ================================================================
+// INIT
+// ================================================================
+load();
+renderList();
+updateNavBadges();
+</script>
+</body>
+</html>
